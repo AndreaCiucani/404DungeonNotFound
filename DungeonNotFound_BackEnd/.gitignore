@@ -1,0 +1,91 @@
+# Build results
+bin/
+obj/
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio cache/options
+.vs/
+.vscode/
+
+# User-specific files
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+
+# Visual Studio Code
+.vscode/
+launch.json
+tasks.json
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# Rider
+.idea/
+*.sln.iml
+
+# Local environment files
+.env
+.env.local
+appsettings.Local.json
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+# Resharper
+_ReSharper*
+
+# VS Code settings
+.vscode/
+
+# IDE
+.vs/
+.vscode/
+
+# Build
+artifacts/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+Logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Entity Framework Migrations
+Migrations/*.cs
+!Migrations/*.Designer.cs
+!Migrations/ApplicationDbContextModelSnapshot.cs
+
+# Secrets
+DungeonNotFound_BackEnd/bin/
+DungeonNotFound_BackEnd/obj/
+**/appsettings.json
+*.json.local
