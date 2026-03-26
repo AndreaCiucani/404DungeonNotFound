@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 enum MessageType { player, master, system, combat, levelUp }
 
 class ChatMessage {
@@ -7,6 +9,8 @@ class ChatMessage {
   final DateTime timestamp;
   final String? characterName;
   final String? characterAvatar;
+  final String? characterClass;
+  final Color? characterColor;
   final bool isLoading;
 
   ChatMessage({
@@ -16,13 +20,12 @@ class ChatMessage {
     DateTime? timestamp,
     this.characterName,
     this.characterAvatar,
+    this.characterClass,
+    this.characterColor,
     this.isLoading = false,
   }) : timestamp = timestamp ?? DateTime.now();
 
-  ChatMessage copyWith({
-    String? content,
-    bool? isLoading,
-  }) {
+  ChatMessage copyWith({String? content, bool? isLoading}) {
     return ChatMessage(
       id: id,
       content: content ?? this.content,
@@ -30,6 +33,8 @@ class ChatMessage {
       timestamp: timestamp,
       characterName: characterName,
       characterAvatar: characterAvatar,
+      characterClass: characterClass,
+      characterColor: characterColor,
       isLoading: isLoading ?? this.isLoading,
     );
   }

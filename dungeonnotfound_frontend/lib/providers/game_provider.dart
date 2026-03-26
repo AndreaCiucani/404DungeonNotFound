@@ -1,26 +1,45 @@
 import 'package:flutter/foundation.dart';
-import '../../models/character.dart';
-import '../../models/chat_message.dart';
-import '../../models/party_data.dart';
+import 'package:flutter/material.dart';
+import '../models/character.dart';
+import '../models/chat_message.dart';
+import '../models/party_data.dart';
 
 class GameProvider extends ChangeNotifier {
   List<Character> _party = PartyData.defaultParty();
+
+  // Personaggio nella scheda DESTRA (stats/zaino/abilità)
   int _selectedIndex = 0;
+
+  // Personaggio che PARLA in chat — completamente indipendente
+  int _activeSpeakerIndex = 0;
+
   List<ChatMessage> _messages = [];
   bool _isLoading = false;
   bool _isCombatMode = false;
   int _currentTurn = 0;
 
   List<Character> get party => _party;
+
   int get selectedIndex => _selectedIndex;
   Character get selectedCharacter => _party[_selectedIndex];
+
+  int get activeSpeakerIndex => _activeSpeakerIndex;
+  Character get activeSpeaker => _party[_activeSpeakerIndex];
+
   List<ChatMessage> get messages => _messages;
   bool get isLoading => _isLoading;
   bool get isCombatMode => _isCombatMode;
   int get currentTurn => _currentTurn;
 
+  // Seleziona personaggio per la scheda destra — NON tocca il parlante
   void selectCharacter(int index) {
     _selectedIndex = index;
+    notifyListeners();
+  }
+
+  // Seleziona chi parla in chat — NON tocca la scheda destra
+  void selectSpeaker(int index) {
+    _activeSpeakerIndex = index;
     notifyListeners();
   }
 
@@ -29,7 +48,6 @@ class GameProvider extends ChangeNotifier {
   void dealDamage(String characterId, int amount, {String source = 'nemico'}) {
     final char = _getCharacterById(characterId);
     if (char == null) return;
-    
     final result = char.takeDamage(amount, source: source);
     _addCombatMessage(result.message, wasFatal: result.wasFatal);
     notifyListeners();
@@ -38,7 +56,6 @@ class GameProvider extends ChangeNotifier {
   void healCharacter(String characterId, int amount, {String source = 'cura magica'}) {
     final char = _getCharacterById(characterId);
     if (char == null) return;
-    
     final result = char.heal(amount, source: source);
     _addCombatMessage('💚 ${result.message}');
     notifyListeners();
@@ -82,17 +99,13 @@ class GameProvider extends ChangeNotifier {
   }
 
   void shortRest() {
-    for (final char in _party) {
-      char.shortRest();
-    }
+    for (final char in _party) char.shortRest();
     _addSystemMessage('🌙 Il party si riposa brevemente. HP e Mana parzialmente recuperati.');
     notifyListeners();
   }
 
   void longRest() {
-    for (final char in _party) {
-      char.longRest();
-    }
+    for (final char in _party) char.longRest();
     _addSystemMessage('🌅 Il party ha riposato a lungo. HP e Mana completamente recuperati!');
     notifyListeners();
   }
@@ -100,9 +113,7 @@ class GameProvider extends ChangeNotifier {
   void grantExperience(int amount) {
     for (final char in _party) {
       final result = char.gainExperience(amount);
-      if (result.leveledUp) {
-        _addLevelUpMessage(result.message);
-      }
+      if (result.leveledUp) _addLevelUpMessage(result.message);
     }
     _addSystemMessage('✨ Il party guadagna $amount punti esperienza!');
     notifyListeners();
@@ -112,9 +123,7 @@ class GameProvider extends ChangeNotifier {
     final char = _getCharacterById(characterId);
     if (char == null) return;
     char.applyStatus(effect);
-    
-    final effectName = _statusEffectName(effect);
-    _addCombatMessage('⚠️ ${char.name} è $effectName!');
+    _addCombatMessage('⚠️ ${char.name} è ${_statusEffectName(effect)}!');
     notifyListeners();
   }
 
@@ -136,12 +145,13 @@ class GameProvider extends ChangeNotifier {
       type: MessageType.player,
       characterName: char?.name,
       characterAvatar: char?.avatarPath,
+      characterClass: char?.classString,
+      characterColor: char?.classColor,
     ));
     notifyListeners();
   }
 
   void addMasterMessage(String content) {
-    // Rimuovi eventuale messaggio di loading
     _messages.removeWhere((m) => m.isLoading);
     _messages.add(ChatMessage(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -154,7 +164,6 @@ class GameProvider extends ChangeNotifier {
 
   void setLoading(bool loading) {
     if (loading) {
-      // Aggiungi messaggio placeholder di loading
       _messages.removeWhere((m) => m.isLoading);
       _messages.add(ChatMessage(
         id: 'loading',
@@ -212,7 +221,6 @@ class GameProvider extends ChangeNotifier {
     }
   }
 
-  // Costruisce il contesto del party per l'LLM
   String buildPartyContext() {
     final buffer = StringBuffer();
     buffer.writeln('=== STATO DEL PARTY ===');
